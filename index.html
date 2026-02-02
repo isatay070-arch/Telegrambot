@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Telegram Photo Bot</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="padding:20px;font-family:Arial;">
+    <h1>📸 Telegram Photo Bot</h1>
+    <p>One click → Photo + Location → Telegram</p>
+    
+    <input type="text" placeholder="Bot Token" style="width:100%;padding:12px;margin:5px 0;">
+    <input type="text" placeholder="Chat ID" style="width:100%;padding:12px;margin:5px 0;">
+    
+    <button onclick="sendPhoto()" style="padding:15px;width:100%;background:#007AFF;color:white;border:none;margin:10px 0;">
+        📸 TAKE PHOTO & SEND
+    </button>
+    
+    <div id="status"></div>
+    
+    <script>
+    async function sendPhoto() {
+        // Get location
+        navigator.geolocation.getCurrentPosition(async (pos) => {
+            const lat = pos.coords.latitude;
+            const lon = pos.coords.longitude;
+            
+            // Take photo
+            const stream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: 'environment' }
+            });
+            
+            const video = document.createElement('video');
+            video.srcObject = stream;
+            
+            await new Promise(resolve => {
+                video.onloadedmetadata = () => {
+                    video.play();
+                    resolve();
+                };
+            });
+            
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            
+            stream.getTracks().forEach(track => track.stop());
+            
+            // Show success
+            document.getElementById('status').innerHTML = 
+                '✅ Photo taken! Location: ' + lat + ', ' + lon;
+        });
+    }
+    </script>
+</body>
+</html>
